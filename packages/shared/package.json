@@ -4,7 +4,13 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./schemas": "./src/schemas/index.ts"
+    "./schemas": "./src/schemas/index.ts",
+    "./tokens": "./src/tokens.ts",
+    "./schemas/hotel": "./src/schemas/hotel.ts",
+    "./schemas/revenue": "./src/schemas/revenue.ts",
+    "./schemas/guest": "./src/schemas/guest.ts",
+    "./schemas/operations": "./src/schemas/operations.ts",
+    "./utils/scoreHelpers": "./src/utils/scoreHelpers.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

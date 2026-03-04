@@ -78,19 +78,19 @@
    Custom Styles
    ============================================================================= */
 
-body {
+/* body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-}
+} */
 
-#app {
+/* #app {
   max-width: 1280px;
   margin: 0 auto;
   padding: 2rem;
-}
+} */
 
-.logo {
+/* .logo {
   height: 5em;
   padding: 1em;
   will-change: filter;
@@ -98,7 +98,7 @@ body {
 }
 .logo:hover {
   filter: drop-shadow(0 0 2em hsl(var(--primary) / 0.5));
-}
+} */
 
 a {
   font-weight: 500;
