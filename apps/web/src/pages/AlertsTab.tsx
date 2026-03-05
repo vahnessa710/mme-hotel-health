@@ -1,9 +1,10 @@
-import { useState }                    from "react";
-import { B }                           from "@repo/shared/tokens";
-import type { Alert }                  from "@repo/shared/schemas/hotel";
-import { Card, Badge, GoldBtn }        from "@repo/ui/components/primitives";
+import { useState }       from "react";
+import type { Alert }     from "@repo/shared/schemas/hotel";
+import { Badge, GoldBtn } from "@repo/ui/components/primitives";
 
 // ─── AIChat ───────────────────────────────────────────────────────────────────
+// No Card wrapper — lives directly on the page surface.
+// The gold border-t acts as a zone separator, not a framing device.
 function AIChat() {
   const [query,    setQuery]    = useState<string>("");
   const [response, setResponse] = useState<string>("");
@@ -13,7 +14,7 @@ function AIChat() {
     if (!query.trim()) return;
     setLoading(true); setResponse("");
     try {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
+      const res = await fetch("/api/anthropic/v1/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -31,56 +32,79 @@ function AIChat() {
   };
 
   return (
-    <Card style={{ border: `2px solid ${B.goldLight}` }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
-        <span style={{ fontSize: 16 }}>🤖</span>
-        <p style={{ fontWeight: 700, fontSize: 13, color: B.navy, margin: 0 }}>Ask the Hotel AI</p>
+    <div className="border-t border-gray-200 pt-8">
+      <div className="flex items-center gap-2 mb-4">
+        <span className="text-base" aria-hidden>🤖</span>
+        <p className="text-sm font-semibold text-gray-900">Ask the Hotel AI</p>
       </div>
-      <div style={{ display: "flex", gap: 10 }}>
-        <input value={query} onChange={e => setQuery(e.target.value)}
+
+      <div className="flex gap-2">
+        <input
+          value={query}
+          onChange={e => setQuery(e.target.value)}
           onKeyDown={e => e.key === "Enter" && ask()}
           placeholder='e.g. "Why is front desk score low?" or "What should I prioritise today?"'
-          style={{ flex: 1, padding: "10px 12px", border: `1px solid ${B.border}`, borderRadius: 8, fontSize: 13, outline: "none", fontFamily: "inherit", background: B.cream, color: B.navy }}/>
-        <GoldBtn onClick={ask} disabled={loading}>{loading ? "..." : "Ask"}</GoldBtn>
+          className="flex-1 px-3 py-2 border border-gray-200 rounded-md text-sm text-gray-900 placeholder:text-gray-400 outline-none focus:border-gray-400 bg-white font-sans"
+        />
+        <GoldBtn onClick={ask} disabled={loading}>{loading ? "…" : "Ask"}</GoldBtn>
       </div>
+
+      {/* Response sits in the flow — no coloured background fill, typography carries the weight */}
       {response && (
-        <div style={{ marginTop: 12, padding: "12px 14px", background: B.goldBg, borderRadius: 8, fontSize: 13, color: B.navy, lineHeight: 1.7, border: `1px solid ${B.goldLight}` }}>
+        <p className="mt-4 text-sm text-gray-700 leading-relaxed">
           {response}
-        </div>
+        </p>
       )}
-    </Card>
+    </div>
   );
 }
 
 // ─── AlertsTab ────────────────────────────────────────────────────────────────
 interface AlertsTabProps { alerts: Alert[]; onDismiss: (id: number) => void; }
+
 export function AlertsTab({ alerts, onDismiss }: AlertsTabProps) {
   const activeCount = alerts.filter(a => !a.dismissed).length;
+
   return (
-    <div style={{ display: "grid", gap: 10 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-        <p style={{ fontWeight: 800, fontSize: 16, color: B.navy }}>All Alerts & AI Insights</p>
-        <span style={{ fontSize: 12, color: B.textLight }}>{activeCount} active</span>
+    <div>
+      {/* Section header — typography only, no container */}
+      <div className="flex justify-between items-baseline mb-6">
+        <h2 className="text-base font-bold text-gray-900">All Alerts & AI Insights</h2>
+        <span className="text-xs text-gray-400">{activeCount} active</span>
       </div>
-      {alerts.map(a => (
-        <Card key={a.id} style={{ opacity: a.dismissed ? 0.4 : 1 }}>
-          <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
-            <span style={{ fontSize: 22 }}>{a.icon}</span>
-            <div style={{ flex: 1 }}>
-              <p style={{ fontWeight: 600, fontSize: 14, marginBottom: 6, color: B.navy }}>{a.msg}</p>
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <Badge type={a.type}/>
-                <span style={{ fontSize: 11, color: B.textLight }}>{a.dept} · {a.time}</span>
+
+      {/* Alert list — divide-y is a meaningful row separator, not decoration */}
+      <div className="divide-y divide-gray-200">
+        {alerts.map(a => (
+          <div
+            key={a.id}
+            className={`flex gap-4 items-start py-4 ${a.dismissed ? "opacity-40" : ""}`}
+          >
+            <span className="text-xl mt-0.5" aria-hidden>{a.icon}</span>
+
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-gray-900 mb-1">{a.msg}</p>
+              <div className="flex gap-2 items-center">
+                <Badge type={a.type} />
+                <span className="text-xs text-gray-400">{a.dept} · {a.time}</span>
               </div>
             </div>
-            <div style={{ display: "flex", gap: 8 }}>
+
+            <div className="flex gap-2 shrink-0">
               <GoldBtn small>Action</GoldBtn>
-              <button onClick={() => onDismiss(a.id)} style={{ fontSize: 11, padding: "5px 12px", background: B.cream, border: `1px solid ${B.border}`, borderRadius: 7, cursor: "pointer", color: B.textMuted, fontFamily: "inherit" }}>Dismiss</button>
+              <button
+                onClick={() => onDismiss(a.id)}
+                className="text-xs px-3 py-1 text-gray-400 hover:text-gray-600 font-sans transition-colors"
+              >
+                Dismiss
+              </button>
             </div>
           </div>
-        </Card>
-      ))}
-      <AIChat/>
+        ))}
+      </div>
+
+      {/* AIChat zone — separated by border-t, not wrapped in a card */}
+      <AIChat />
     </div>
   );
 }

@@ -18,8 +18,17 @@ export interface PricingRec {
   reason:      string;
 }
 
+export interface CompetitorRate {
+  hotel:    string;
+  stars:    number;
+  rate:     number;
+  diff:     number;
+  position: "above" | "below" | "equal";
+}
+
 export interface RevenueData {
-  channels:    Channel[];
-  forecast:    ForecastDay[];
-  pricingRecs: PricingRec[];
+  channels:        Channel[];
+  forecast:        ForecastDay[];
+  pricingRecs:     PricingRec[];
+  competitorRates: CompetitorRate[];
 }

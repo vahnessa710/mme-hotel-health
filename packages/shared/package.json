@@ -10,7 +10,9 @@
     "./schemas/revenue": "./src/schemas/revenue.ts",
     "./schemas/guest": "./src/schemas/guest.ts",
     "./schemas/operations": "./src/schemas/operations.ts",
-    "./utils/scoreHelpers": "./src/utils/scoreHelpers.ts"
+    "./utils/scoreHelpers": "./src/utils/scoreHelpers.ts",
+    "./schemas/marketing": "./src/schemas/marketing.ts",
+    "./schemas/external": "./src/schemas/external.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",

@@ -1,6 +1,5 @@
-import { B }                    from "@repo/shared/tokens";
-import { scoreColor }           from "@repo/shared/utils/scoreHelpers";
-import type { Channel }         from "@repo/shared/schemas/revenue";
+import { scoreColor }   from "@repo/shared/utils/scoreHelpers";
+import type { Channel } from "@repo/shared/schemas/revenue";
 
 // ─── GaugeArc ────────────────────────────────────────────────────────────────
 interface GaugeArcProps { score: number; }
@@ -10,11 +9,13 @@ export function GaugeArc({ score }: GaugeArcProps) {
   const col  = scoreColor(score);
   return (
     <svg width={130} height={94} viewBox="0 0 120 74">
-      <path d={`M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}`} fill="none" stroke={B.border} strokeWidth="10"/>
-      <path d={`M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}`} fill="none" stroke={col} strokeWidth="10"
+      <path d={`M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}`}
+        fill="none" stroke="#e8e2d6" strokeWidth="10"/>
+      <path d={`M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}`}
+        fill="none" stroke={col} strokeWidth="10"
         strokeDasharray={`${dash} ${circ}`} strokeLinecap="round"/>
       <text x={cx} y={cy-4}  textAnchor="middle" fontSize="22"  fontWeight="bold" fill={col}>{score}</text>
-      <text x={cx} y={cy+13} textAnchor="middle" fontSize="8.5" fill={B.textMuted} letterSpacing="0.5">HEALTH SCORE</text>
+      <text x={cx} y={cy+13} textAnchor="middle" fontSize="8.5" fill="#7a7060" letterSpacing="0.5">HEALTH SCORE</text>
     </svg>
   );
 }
@@ -26,16 +27,26 @@ interface MiniBarChartProps<T extends Record<string, string | number>> {
   color:    string;
   label:    string;
 }
-export function MiniBarChart<T extends Record<string, string | number>>({ data, valueKey, color, label }: MiniBarChartProps<T>) {
+export function MiniBarChart<T extends Record<string, string | number>>({
+  data, valueKey, color, label,
+}: MiniBarChartProps<T>) {
   const max = Math.max(...data.map(d => d[valueKey] as number));
   return (
     <div>
-      <p style={{ fontSize: 11, color: B.textMuted, marginBottom: 8 }}>{label}</p>
-      <div style={{ display: "flex", gap: 4, alignItems: "flex-end", height: 64 }}>
+      <p className="text-[11px] text-brand-text-muted mb-2">{label}</p>
+      <div className="flex gap-1 items-end h-16">
         {data.map((d, i) => (
-          <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
-            <div style={{ width: "100%", background: color, borderRadius: "3px 3px 0 0", height: `${((d[valueKey] as number) / max) * 52}px` }}/>
-            <span style={{ fontSize: 9, color: B.textLight }}>{String(d.day ?? d.label)}</span>
+          <div key={i} className="flex-1 flex flex-col items-center gap-0.5">
+            <div
+              style={{
+                height: `${((d[valueKey] as number) / max) * 52}px`,
+                background: color,
+              }}
+              className="w-full rounded-t-sm"
+            />
+            <span className="text-[9px] text-brand-text-light">
+              {String(d.day ?? d.label)}
+            </span>
           </div>
         ))}
       </div>
@@ -48,23 +59,30 @@ interface DonutChartProps { channels: Channel[]; }
 export function DonutChart({ channels }: DonutChartProps) {
   let cum = 0;
   const r = 36, cx = 50, cy = 50, stroke = 22, circ = 2 * Math.PI * r;
-  const slices = channels.map(c => { const s = cum; cum += c.pct; return { ...c, start: s, end: cum }; });
+  const slices = channels.map(c => {
+    const s = cum; cum += c.pct; return { ...c, start: s, end: cum };
+  });
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+    <div className="flex items-center gap-4">
       <svg width={100} height={100} viewBox="0 0 100 100">
         {slices.map((s, i) => {
           const sa = (s.start / 100) * circ, ea = (s.end / 100) * circ;
-          return <circle key={i} cx={cx} cy={cy} r={r} fill="none" stroke={s.color}
-            strokeWidth={stroke} strokeDasharray={`${ea - sa} ${circ}`} strokeDashoffset={circ / 4 - sa}/>;
+          return (
+            <circle key={i} cx={cx} cy={cy} r={r} fill="none"
+              stroke={s.color} strokeWidth={stroke}
+              strokeDasharray={`${ea - sa} ${circ}`}
+              strokeDashoffset={circ / 4 - sa}
+            />
+          );
         })}
-        <text x={cx} y={cy + 4} textAnchor="middle" fontSize="10" fontWeight="bold" fill={B.navy}>Mix</text>
+        <text x={cx} y={cy + 4} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#0f1f3d">Mix</text>
       </svg>
-      <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+      <div className="flex flex-col gap-1">
         {channels.map((c, i) => (
-          <div key={i} style={{ display: "flex", alignItems: "center", gap: 7 }}>
-            <div style={{ width: 9, height: 9, borderRadius: 2, background: c.color }}/>
-            <span style={{ fontSize: 11, color: B.textMuted }}>{c.name}</span>
-            <span style={{ fontSize: 11, fontWeight: 700, color: B.textPrimary, marginLeft: "auto", paddingLeft: 12 }}>{c.pct}%</span>
+          <div key={i} className="flex items-center gap-1.5">
+            <div className="w-2.5 h-2.5 rounded-sm" style={{ background: c.color }}/>
+            <span className="text-[11px] text-brand-text-muted">{c.name}</span>
+            <span className="text-[11px] font-bold text-brand-navy ml-auto pl-3">{c.pct}%</span>
           </div>
         ))}
       </div>
@@ -72,18 +90,21 @@ export function DonutChart({ channels }: DonutChartProps) {
   );
 }
 
-// ─── SentimentBar ─────────────────────────────────────────────────────────────
+// ─── SentimentBar ────────────────────────────────────────────────────────────
 interface SentimentBarProps { label: string; value: number; }
 export function SentimentBar({ label, value }: SentimentBarProps) {
   const col = scoreColor(value);
   return (
-    <div style={{ marginBottom: 12 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
-        <span style={{ fontSize: 12, color: B.textMuted }}>{label}</span>
-        <span style={{ fontSize: 12, fontWeight: 700, color: col }}>{value}</span>
+    <div className="mb-3">
+      <div className="flex justify-between mb-1">
+        <span className="text-xs text-brand-text-muted">{label}</span>
+        <span className="text-xs font-bold" style={{ color: col }}>{value}</span>
       </div>
-      <div style={{ background: B.border, borderRadius: 99, height: 5 }}>
-        <div style={{ background: col, width: `${value}%`, height: 5, borderRadius: 99, transition: "width 0.6s" }}/>
+      <div className="bg-brand-border rounded-full h-1.5">
+        <div
+          className="h-1.5 rounded-full transition-all duration-500"
+          style={{ width: `${value}%`, background: col }}
+        />
       </div>
     </div>
   );

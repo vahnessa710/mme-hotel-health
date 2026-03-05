@@ -1,22 +1,22 @@
-import { B }                              from "@repo/shared/tokens";
-import { scoreColor, scoreBg }            from "@repo/shared/utils/scoreHelpers";
-import type { KPI, Alert, Department }    from "@repo/shared/schemas/hotel";
-import { Card, Badge, SectionTitle }      from "@repo/ui/components/primitives";
-import { GaugeArc, MiniBarChart,
-         DonutChart }                     from "@repo/ui/components/charts";
-import { hotelData, revenueData }         from "../data";
+import { scoreColor }                        from "@repo/shared/utils/scoreHelpers";
+import type { KPI, Alert, Department }        from "@repo/shared/schemas/hotel";
+import { Badge }                              from "@repo/ui/components/primitives";
+import { GaugeArc, MiniBarChart, DonutChart } from "@repo/ui/components/charts";
+import { hotelData, revenueData }             from "../data";
 
-// ─── KPIGrid ─────────────────────────────────────────────────────────────────
+// ─── KPIGrid ──────────────────────────────────────────────────────────────────
 interface KPIGridProps { kpis: KPI[]; }
 function KPIGrid({ kpis }: KPIGridProps) {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 14 }}>
+    <div className="grid grid-cols-4 gap-x-8 border-b border-gray-200 pb-8">
       {kpis.map((k, i) => (
-        <Card key={i} style={{ borderTop: `3px solid ${k.up ? B.gold : B.red}` }}>
-          <p style={{ fontSize: 11, color: B.textMuted, marginBottom: 4, letterSpacing: "0.3px" }}>{k.label.toUpperCase()}</p>
-          <p style={{ fontSize: 26, fontWeight: 800, margin: "0 0 4px", color: B.navy }}>{k.value}</p>
-          <p style={{ fontSize: 11, color: k.up ? B.green : B.red, margin: 0 }}>{k.sub}</p>
-        </Card>
+        <div key={i}>
+          <p className="text-[11px] text-gray-400 uppercase tracking-widest mb-1">{k.label}</p>
+          <p className="text-[32px] font-extrabold text-gray-900 leading-none mb-1">{k.value}</p>
+          <p className={`text-[12px] font-medium ${k.up ? "text-emerald-600" : "text-red-500"}`}>
+            {k.sub}
+          </p>
+        </div>
       ))}
     </div>
   );
@@ -26,13 +26,22 @@ function KPIGrid({ kpis }: KPIGridProps) {
 interface DeptGridProps { depts: Department[]; }
 function DeptHealthGrid({ depts }: DeptGridProps) {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+    <div className="divide-y divide-gray-200">
       {depts.map((d, i) => (
-        <div key={i} style={{ background: scoreBg(d.score), borderRadius: 9, padding: "10px 12px", border: `1px solid ${B.border}` }}>
-          <p style={{ fontSize: 11, color: B.textMuted, margin: "0 0 3px" }}>{d.name}</p>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <span style={{ fontSize: 22, fontWeight: 800, color: scoreColor(d.score) }}>{d.score}</span>
-            <span style={{ fontSize: 11, color: +d.trend > 0 ? B.green : +d.trend < 0 ? B.red : B.textLight }}>
+        <div key={i} className="flex items-center justify-between py-2.5">
+          <p className="text-sm text-gray-600">{d.name}</p>
+          <div className="flex items-center gap-4">
+            <span
+              className="text-[22px] font-extrabold leading-none"
+              style={{ color: scoreColor(d.score) }}
+            >
+              {d.score}
+            </span>
+            <span className={`text-[12px] font-semibold w-8 text-right ${
+              +d.trend > 0 ? "text-emerald-600"
+              : +d.trend < 0 ? "text-red-500"
+              : "text-gray-400"
+            }`}>
               {d.trend !== "0" ? d.trend : "—"}
             </span>
           </div>
@@ -45,25 +54,38 @@ function DeptHealthGrid({ depts }: DeptGridProps) {
 // ─── AlertFeed ────────────────────────────────────────────────────────────────
 interface AlertFeedProps { alerts: Alert[]; onDismiss: (id: number) => void; }
 function AlertFeed({ alerts, onDismiss }: AlertFeedProps) {
+  if (alerts.length === 0)
+    return <p className="text-gray-400 text-sm">All clear — no active alerts.</p>;
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 230, overflowY: "auto" }}>
-      {alerts.length === 0
-        ? <p style={{ color: B.textLight, fontSize: 13 }}>All clear — no active alerts.</p>
-        : alerts.map(a => (
-          <div key={a.id} style={{ display: "flex", gap: 10, padding: 10, background: B.cream, borderRadius: 8, border: `1px solid ${B.border}`, alignItems: "flex-start" }}>
-            <span style={{ fontSize: 15 }}>{a.icon}</span>
-            <div style={{ flex: 1 }}>
-              <p style={{ fontSize: 12, margin: "0 0 5px", color: B.textPrimary, lineHeight: 1.4 }}>{a.msg}</p>
-              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                <Badge type={a.type}/>
-                <span style={{ fontSize: 10, color: B.textLight }}>{a.dept} · {a.time}</span>
-              </div>
+    <div className="divide-y divide-gray-200 max-h-[260px] overflow-y-auto">
+      {alerts.map(a => (
+        <div key={a.id} className="flex gap-3 py-3 items-start">
+          <span className="text-base mt-0.5 shrink-0">{a.icon}</span>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm text-gray-800 leading-snug mb-1.5">{a.msg}</p>
+            <div className="flex gap-2 items-center">
+              <Badge type={a.type} />
+              <span className="text-[11px] text-gray-400">{a.dept} · {a.time}</span>
             </div>
-            <button onClick={() => onDismiss(a.id)} style={{ fontSize: 13, color: B.textLight, background: "none", border: "none", cursor: "pointer", padding: 2 }}>✕</button>
           </div>
-        ))
-      }
+          <button
+            onClick={() => onDismiss(a.id)}
+            className="text-gray-300 hover:text-gray-500 bg-transparent border-none cursor-pointer text-sm shrink-0 pt-0.5"
+            aria-label="Dismiss alert"
+          >
+            ✕
+          </button>
+        </div>
+      ))}
     </div>
+  );
+}
+
+// ─── SectionLabel ─────────────────────────────────────────────────────────────
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="text-[11px] text-gray-400 uppercase tracking-widest mb-4">{children}</p>
   );
 }
 
@@ -71,32 +93,51 @@ function AlertFeed({ alerts, onDismiss }: AlertFeedProps) {
 interface OverviewTabProps { alerts: Alert[]; onDismiss: (id: number) => void; }
 export function OverviewTab({ alerts, onDismiss }: OverviewTabProps) {
   return (
-    <div style={{ display: "grid", gap: 14 }}>
-      <KPIGrid kpis={hotelData.kpis}/>
-      <div style={{ display: "grid", gridTemplateColumns: "200px 1fr 1fr", gap: 14 }}>
-        <Card style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", borderTop: `3px solid ${B.gold}` }}>
-          <GaugeArc score={hotelData.healthScore}/>
-          <p style={{ fontSize: 11, color: B.textMuted, marginTop: 8, textAlign: "center", lineHeight: 1.5 }}>Good overall health<br/>Front Desk needs attention</p>
-        </Card>
-        <Card>
-          <SectionTitle>7-Day Occupancy Forecast</SectionTitle>
-          <MiniBarChart data={revenueData.forecast} valueKey="occ" color={B.gold} label="Occupancy %"/>
-        </Card>
-        <Card>
-          <SectionTitle>Booking Channel Mix</SectionTitle>
-          <DonutChart channels={revenueData.channels}/>
-        </Card>
+    <div className="flex flex-col gap-10">
+
+      {/* KPIs — hairline below zones it off from charts */}
+      <KPIGrid kpis={hotelData.kpis} />
+
+      {/* Health score + charts — hairline above, vertical hairlines between columns */}
+      <div
+        className="grid "
+        style={{ gridTemplateColumns: "180px 1fr 1fr", gap: "0" }}
+      >
+        <div className="pr-10">
+          <SectionLabel>Hotel Health Score</SectionLabel>
+          <GaugeArc score={hotelData.healthScore} />
+          <p className="text-[12px] text-gray-400 mt-3 leading-relaxed">
+            Good overall health<br />Front Desk needs attention
+          </p>
+        </div>
+
+        <div className="border-l border-gray-200 px-10">
+          <SectionLabel>7-Day Occupancy Forecast</SectionLabel>
+          <MiniBarChart data={revenueData.forecast} valueKey="occ" color="#c9a84c" label="Occupancy %" />
+        </div>
+
+        <div className="border-l border-gray-200 pl-10">
+          <SectionLabel>Booking Channel Mix</SectionLabel>
+          <DonutChart channels={revenueData.channels} />
+        </div>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-        <Card>
-          <SectionTitle>Department Health</SectionTitle>
-          <DeptHealthGrid depts={hotelData.depts}/>
-        </Card>
-        <Card>
-          <SectionTitle>Live Alerts & Insights</SectionTitle>
-          <AlertFeed alerts={alerts} onDismiss={onDismiss}/>
-        </Card>
+
+      {/* Dept health + alerts — hairline above, vertical hairline between columns */}
+      <div
+        className="grid grid-cols-2 border-t border-gray-200 pt-10"
+        style={{ gap: "0" }}
+      >
+        <div className="pr-16">
+          <SectionLabel>Department Health</SectionLabel>
+          <DeptHealthGrid depts={hotelData.depts} />
+        </div>
+
+        <div className="border-l border-gray-200 pl-16">
+          <SectionLabel>Live Alerts & Insights</SectionLabel>
+          <AlertFeed alerts={alerts} onDismiss={onDismiss} />
+        </div>
       </div>
+
     </div>
   );
 }

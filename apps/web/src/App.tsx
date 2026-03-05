@@ -1,15 +1,17 @@
 import { useState }                        from "react";
-import { B }                               from "@repo/shared/tokens";
 import type { Alert }                      from "@repo/shared/schemas/hotel";
 import { Header, NavBar, DateStrip,
          type TabName }                    from "@repo/ui/components/layout";
 import { ScenarioModal }                   from "@repo/ui/components/modals/ScenarioModal";
 import { OverviewTab }                     from "./pages/OverviewTab";
-import { RevenueTab }                      from "./pages/RevenueTab";
+import  RevenueTab                       from "./pages/RevenueTab";
 import { GuestExperienceTab }              from "./pages/GuestExperienceTab";
 import { OperationsTab }                   from "./pages/OperationsTab";
 import { AlertsTab }                       from "./pages/AlertsTab";
+import { MarketingTab }                    from "./pages/MarketingTab";
+import { ExternalTab }                     from "./pages/ExternalTab";
 import { hotelData }                       from "./data";
+
 export default function App() {
   const [tab,      setTab]      = useState<TabName>("Overview");
   const [scenario, setScenario] = useState<boolean>(false);
@@ -27,16 +29,18 @@ export default function App() {
     "Revenue":          <RevenueTab/>,
     "Guest Experience": <GuestExperienceTab/>,
     "Operations":       <OperationsTab/>,
+    "Marketing":        <MarketingTab/>,
+    "External Intel":   <ExternalTab/>,
     "Alerts":           <AlertsTab alerts={alerts} onDismiss={dismiss}/>,
   };
 
   return (
-    <div style={{ fontFamily: "'Inter', -apple-system, sans-serif", background: B.cream, minHeight: "100vh", color: B.textPrimary }}>
+    <div className="font-sans bg-brand-cream min-h-screen text-brand-navy">
       {scenario && <ScenarioModal onClose={() => setScenario(false)}/>}
       <Header alertCount={visible.length} onAlertsClick={() => setTab("Alerts")}/>
       <NavBar tab={tab} setTab={setTab} onScenario={() => setScenario(true)}/>
       <DateStrip/>
-      <div style={{ padding: "20px 24px", maxWidth: 1500, margin: "0 auto" }}>
+      <div className="px-6 py-5 max-w-[1200px] mx-auto">
         {TABS[tab]}
       </div>
     </div>

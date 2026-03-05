@@ -1,17 +1,21 @@
 import React from "react";
-import { B } from "@repo/shared/tokens";
-import type { AlertType } from "@repo/shared/schemas/hotel";
+import { Button }                        from "../ui/button";
+import { Badge as ShadcnBadge }          from "../ui/badge";
+import { Card as ShadcnCard, CardContent } from "../ui/card";
+import type { AlertType }                from "@repo/shared/schemas/hotel";
 
 // ─── Card ────────────────────────────────────────────────────────────────────
 interface CardProps {
-  children: React.ReactNode;
-  style?:   React.CSSProperties;
+  children:  React.ReactNode;
+  className?: string;
 }
-export function Card({ children, style = {} }: CardProps) {
+export function Card({ children, className = "" }: CardProps) {
   return (
-    <div style={{ background: B.surface, borderRadius: 12, padding: 18, border: `1px solid ${B.border}`, ...style }}>
-      {children}
-    </div>
+    <ShadcnCard className={`bg-white border border-brand-border rounded-xl ${className}`}>
+      <CardContent className="p-4">
+        {children}
+      </CardContent>
+    </ShadcnCard>
   );
 }
 
@@ -25,38 +29,44 @@ interface GoldBtnProps {
 }
 export function GoldBtn({ children, onClick, small, outline, disabled }: GoldBtnProps) {
   return (
-    <button onClick={onClick} disabled={disabled} style={{
-      padding:      small ? "5px 12px" : "9px 18px",
-      background:   outline ? "transparent" : B.gold,
-      color:        outline ? B.gold : B.navy,
-      border:       outline ? `1.5px solid ${B.gold}` : "none",
-      borderRadius: 7, cursor: "pointer",
-      fontWeight:   700, fontSize: small ? 11 : 13,
-      fontFamily:   "inherit",
-      opacity:      disabled ? 0.6 : 1,
-    }}>{children}</button>
+    <Button
+      onClick={onClick}
+      disabled={disabled}
+      size={small ? "sm" : "default"}
+      variant={outline ? "outline" : "default"}
+      className={
+        outline
+          ? "border-brand-gold text-brand-gold hover:bg-brand-gold hover:text-brand-navy font-bold"
+          : "bg-brand-gold text-brand-navy hover:bg-brand-gold-light font-bold"
+      }
+    >
+      {children}
+    </Button>
   );
 }
 
 // ─── Badge ───────────────────────────────────────────────────────────────────
 interface BadgeProps { type: AlertType; }
 export function Badge({ type }: BadgeProps) {
-  const map: Record<AlertType, { bg: string; color: string }> = {
-    warning:  { bg: B.amberBg, color: B.amber },
-    critical: { bg: B.redBg,   color: B.red   },
-    insight:  { bg: B.goldBg,  color: B.gold  },
-    positive: { bg: B.greenBg, color: B.green },
+  const styles: Record<AlertType, string> = {
+    warning:  "bg-brand-amber-bg text-brand-amber border-0",
+    critical: "bg-brand-red-bg text-brand-red border-0",
+    insight:  "bg-brand-gold-bg text-brand-gold border-0",
+    positive: "bg-brand-green-bg text-brand-green border-0",
   };
-  const s = map[type];
   return (
-    <span style={{ background: s.bg, color: s.color, fontSize: 10, padding: "2px 8px", borderRadius: 99, fontWeight: 700 }}>
+    <ShadcnBadge className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${styles[type]}`}>
       {type.toUpperCase()}
-    </span>
+    </ShadcnBadge>
   );
 }
 
 // ─── SectionTitle ─────────────────────────────────────────────────────────────
 interface SectionTitleProps { children: React.ReactNode; }
 export function SectionTitle({ children }: SectionTitleProps) {
-  return <p style={{ fontWeight: 700, fontSize: 13, marginBottom: 14, color: B.navy }}>{children}</p>;
+  return (
+    <p className="font-bold text-sm text-brand-navy mb-3">
+      {children}
+    </p>
+  );
 }
