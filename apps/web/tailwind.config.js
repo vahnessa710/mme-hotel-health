@@ -56,7 +56,7 @@ export default {
         // ─── Mantra brand colours ────────────────────────────────────────────
         // Usage: bg-brand-navy, text-brand-gold, border-brand-gold-light etc.
         brand: {
-          navy: '#0f1f3d',
+          navy: '#064a65',
           'navy-mid': '#1a3260',
           gold: '#c9a84c',
           'gold-light': '#f0d98a',

@@ -36,7 +36,7 @@ const mice = [
 ];
 
 const pricingRecs = [
-  { room: "Deluxe King",    current: "$289", recommended: "$339", reason: "Grand Prix — 96% occ forecast Fri" },
+  { room: "Deluxe King",  current: "$289", recommended: "$339", reason: "Grand Prix — 96% occ forecast Fri" },
   { room: "Junior Suite",   current: "$420", recommended: "$495", reason: "Coldplay demand spike Sat night" },
   { room: "Standard Queen", current: "$249", recommended: "$249", reason: "Competitive — hold rate" },
 ];
@@ -64,9 +64,9 @@ ${pricingRecs.map(r => `- ${r.room}: current ${r.current}, recommended ${r.recom
 Be concise. Answer in 2–4 sentences max. If asked about something outside this data, say you can only speak to revenue data shown on the dashboard.
 `.trim();
 
-// ─── Shared primitives (mirrors OverviewTab patterns) ─────────────────────────
+// ─── Shared primitives ────────────────────────────────────────────────────────
 const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-[11px] text-gray-400 uppercase tracking-widest mb-4">{children}</p>
+  <h2 className="text-lg font-bold text-gray-900 mb-6">{children}</h2>
 );
 
 const Delta = ({ actual, budget, prefix = "" }: { actual: number; budget: number; prefix?: string }) => {
@@ -74,7 +74,7 @@ const Delta = ({ actual, budget, prefix = "" }: { actual: number; budget: number
   const pct  = ((diff / budget) * 100).toFixed(1);
   const pos  = diff >= 0;
   return (
-    <span className={`text-[12px] font-medium ${pos ? "text-emerald-600" : "text-red-500"}`}>
+    <span className={`text-sm font-bold ${pos ? "text-emerald-600" : "text-red-500"}`}>
       {pos ? "▲" : "▼"} {prefix}{Math.abs(diff).toFixed(0)} ({pos ? "+" : ""}{pct}%)
     </span>
   );
@@ -89,37 +89,70 @@ function ChannelMixSection() {
 
   return (
     <div>
-      <div className="flex justify-between items-baseline mb-4">
+      <div className="flex justify-between items-baseline mb-2 flex-wrap gap-2">
         <SectionLabel>Channel Mix</SectionLabel>
-        <p className="text-[11px] text-red-500 font-semibold mb-4">
+        <p className="text-sm text-red-500 font-bold mb-4">
           ${Math.round(totalComm).toLocaleString()} OTA commission ({((totalComm / totalRev) * 100).toFixed(1)}%)
         </p>
       </div>
-      <div className="divide-y divide-gray-200">
+
+      {/* Desktop */}
+      <div className="hidden sm:block divide-y divide-gray-100">
         {lastNight.channelMix.map((c, i) => (
-          <div key={i} className="py-3 flex items-center gap-4">
-            <div className="w-28 shrink-0">
-              <p className="text-sm font-medium text-gray-900">{c.channel}</p>
-              <p className="text-[11px] text-gray-400">{c.pct}% of mix</p>
+          <div key={i} className="py-4 flex items-center gap-6">
+            <div className="w-32 shrink-0">
+              <p className="text-base font-bold text-gray-900">{c.channel}</p>
+              <p className="text-sm font-medium text-gray-500">{c.pct}% of mix</p>
             </div>
             <div className="flex-1">
-              <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                <div className="h-full rounded-full" style={{
+              <div className="h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                <div className="h-full rounded-full transition-all duration-500" style={{
                   width: `${c.pct}%`,
-                  background: c.channel === "Direct" ? "#059669" : c.commission ? "#d97706" : "#0f1f3d",
+                  background: c.channel === "Direct" ? "#059669" : c.commission ? "#d97706" : "#1f2937",
                 }}/>
               </div>
             </div>
-            <div className="text-right w-40 shrink-0">
-              <p className="text-sm font-semibold text-gray-900">${c.rev.toLocaleString()}</p>
-              <p className={`text-[11px] font-semibold ${c.commission ? "text-red-500" : "text-emerald-600"}`}>
+            <div className="text-right w-48 shrink-0">
+              <p className="text-base font-bold text-gray-900">${c.rev.toLocaleString()}</p>
+              <p className={`text-sm font-semibold ${c.commission ? "text-red-500" : "text-emerald-600"}`}>
                 {c.commission
                   ? `${c.commission}% = $${Math.round(c.rev * c.commission / 100).toLocaleString()} lost`
                   : "No commission"}
               </p>
             </div>
-            <p className={`text-[12px] font-semibold w-8 text-right shrink-0 ${c.trend > 0 ? "text-emerald-600" : c.trend < 0 ? "text-red-500" : "text-gray-400"}`}>
+            <p className={`text-sm font-bold w-12 text-right shrink-0 ${c.trend > 0 ? "text-emerald-600" : c.trend < 0 ? "text-red-500" : "text-gray-400"}`}>
               {c.trend > 0 ? `+${c.trend}%` : c.trend < 0 ? `${c.trend}%` : "—"}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* Mobile */}
+      <div className="sm:hidden flex flex-col gap-2">
+        {lastNight.channelMix.map((c, i) => (
+          <div key={i} className="py-4 border-b border-gray-100 last:border-0">
+            <div className="flex justify-between items-baseline mb-3">
+              <div>
+                <p className="text-base font-bold text-gray-900">{c.channel}</p>
+                <p className="text-sm font-medium text-gray-500">{c.pct}% of mix</p>
+              </div>
+              <div className="text-right">
+                <p className="text-base font-bold text-gray-900">${c.rev.toLocaleString()}</p>
+                <p className={`text-sm font-bold ${c.trend > 0 ? "text-emerald-600" : c.trend < 0 ? "text-red-500" : "text-gray-400"}`}>
+                  {c.trend > 0 ? `+${c.trend}%` : c.trend < 0 ? `${c.trend}%` : "—"} trend
+                </p>
+              </div>
+            </div>
+            <div className="h-2.5 bg-gray-100 rounded-full overflow-hidden mb-2">
+              <div className="h-full rounded-full transition-all" style={{
+                width: `${c.pct}%`,
+                background: c.channel === "Direct" ? "#059669" : c.commission ? "#d97706" : "#1f2937",
+              }}/>
+            </div>
+            <p className={`text-sm font-semibold ${c.commission ? "text-red-500" : "text-emerald-600"}`}>
+              {c.commission
+                ? `${c.commission}% commission = $${Math.round(c.rev * c.commission / 100).toLocaleString()} lost`
+                : "No commission"}
             </p>
           </div>
         ))}
@@ -132,41 +165,74 @@ function ChannelMixSection() {
 function AncillarySection() {
   const total       = lastNight.pos.reduce((s, p) => s + p.rev, 0);
   const totalBudget = lastNight.pos.reduce((s, p) => s + p.budget, 0);
+  
   return (
-    <div>
-      <div className="flex justify-between items-baseline mb-4">
-        <SectionLabel>Ancillary Revenue by Outlet</SectionLabel>
+    <div className="flex flex-col h-full">
+      <div className="flex justify-between items-baseline mb-2 flex-wrap gap-2">
+        <SectionLabel>Ancillary Revenue</SectionLabel>
         <div className="text-right mb-4">
-          <p className="text-[32px] font-extrabold text-gray-900 leading-none">${total.toLocaleString()}</p>
+          <p className="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-none mb-1">${total.toLocaleString()}</p>
           <Delta actual={total} budget={totalBudget} prefix="$" />
         </div>
       </div>
-      <div className="divide-y divide-gray-200">
+
+      {/* Desktop */}
+      <div className="hidden sm:block divide-y divide-gray-100 flex-1">
         {lastNight.pos.map((p, i) => {
           const over = p.rev >= p.budget;
           return (
-            <div key={i} className="py-3 flex items-center gap-4">
-              <span className="text-base w-5 shrink-0">{p.icon}</span>
-              <p className="text-sm font-medium text-gray-900 w-24 shrink-0">{p.outlet}</p>
+            <div key={i} className="py-4 flex items-center gap-4">
+              <span className="text-2xl w-8 shrink-0 text-center">{p.icon}</span>
+              <p className="text-base font-bold text-gray-900 w-36 shrink-0">{p.outlet}</p>
               <div className="flex-1">
-                <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                  <div className="h-full rounded-full" style={{
+                <div className="h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                  <div className="h-full rounded-full transition-all duration-500" style={{
                     width: `${Math.min((p.rev / p.budget) * 100, 100)}%`,
                     background: over ? "#059669" : "#d97706",
                   }}/>
                 </div>
               </div>
-              <div className="text-right w-32 shrink-0">
-                <p className="text-sm font-semibold text-gray-900">${p.rev.toLocaleString()}</p>
+              <div className="text-right w-36 shrink-0">
+                <p className="text-base font-bold text-gray-900">${p.rev.toLocaleString()}</p>
                 <Delta actual={p.rev} budget={p.budget} prefix="$" />
               </div>
             </div>
           );
         })}
       </div>
-      <p className="text-[12px] text-amber-600 font-medium mt-4">
-        💆 Spa $360 below budget — rain + late flights tonight. Pre-arrival offer via Duve recommended.
-      </p>
+
+      {/* Mobile */}
+      <div className="sm:hidden flex flex-col gap-2">
+        {lastNight.pos.map((p, i) => {
+          const over = p.rev >= p.budget;
+          return (
+            <div key={i} className="py-4 border-b border-gray-100 last:border-0">
+              <div className="flex justify-between items-baseline mb-3">
+                <div className="flex items-center gap-3">
+                  <span className="text-xl">{p.icon}</span>
+                  <p className="text-base font-bold text-gray-900">{p.outlet}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-base font-bold text-gray-900">${p.rev.toLocaleString()}</p>
+                  <Delta actual={p.rev} budget={p.budget} prefix="$" />
+                </div>
+              </div>
+              <div className="h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                <div className="h-full rounded-full transition-all" style={{
+                  width: `${Math.min((p.rev / p.budget) * 100, 100)}%`,
+                  background: over ? "#059669" : "#d97706",
+                }}/>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-6 bg-amber-50 rounded-lg p-4 border border-amber-100">
+        <p className="text-sm text-amber-800 font-bold">
+          💆 Spa $360 below budget — rain + late flights tonight. Pre-arrival offer via Duve recommended.
+        </p>
+      </div>
     </div>
   );
 }
@@ -174,26 +240,43 @@ function AncillarySection() {
 // ─── Zone 2a: Today's Drivers ─────────────────────────────────────────────────
 function TodayDrivers() {
   const today = forecast.find(d => d.day === "Wed");
+  
+  // MOCK LOGIC: We assume Wednesday is a great day (Aus Tech Expo = High RevPAR)
+  const isUp = true; 
+  const trendColor = isUp ? "text-emerald-500" : "text-rose-500";
+
   return (
-    <div>
-      <div className="flex justify-between items-baseline mb-4">
-        <SectionLabel>What's Driving Today</SectionLabel>
-        <div className="text-right mb-4">
-          <p className="text-[32px] font-extrabold text-gray-900 leading-none">${today?.rev}</p>
-          <p className="text-[11px] text-gray-400">RevPAR forecast · Wed 5 Mar</p>
+    <div className="flex flex-col h-full">
+      <div className="flex justify-between items-start mb-6 gap-4">
+        <div className="flex-1">
+          <SectionLabel>Today's Drivers</SectionLabel>
+        </div>
+        <div className="text-right shrink-0">
+          {/* Main number reverted to high-contrast slate for maximum readability */}
+          <p className="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-none mb-1.5">
+            ${today?.rev}
+          </p>
+          {/* Trend indicator provides the color and context */}
+          <p className={`text-xs font-bold mb-1 ${trendColor}`}>
+            {isUp ? "▲" : "▼"} 12% vs target
+          </p>
+          <p className="text-xs sm:text-sm font-medium text-slate-500">RevPAR · Wed 5 Mar</p>
         </div>
       </div>
-      <div className="divide-y divide-gray-200">
+      
+      <div className="divide-y divide-gray-100 mt-2">
         {today?.events.map((e, i) => (
-          <div key={i} className="py-3 flex items-center gap-3">
-            <span className="text-base">{e.icon}</span>
-            <p className="text-sm text-gray-700">{e.label}</p>
+          <div key={i} className="py-4 flex items-center gap-4">
+            <span className="text-2xl">{e.icon}</span>
+            <p className="text-base font-medium text-slate-800">{e.label}</p>
           </div>
         ))}
-        <div className="py-3 flex items-center gap-3">
-          <span className="text-base">✈️</span>
-          <p className="text-sm text-gray-700">340 late-flight arrivals tonight</p>
-          <p className="text-[12px] font-semibold text-emerald-600 ml-auto">+22% room service</p>
+        <div className="py-4 flex items-center gap-4 flex-wrap">
+          <span className="text-2xl">✈️</span>
+          <p className="text-base font-medium text-slate-800">340 late-flight arrivals</p>
+          <p className="text-sm font-bold text-emerald-600 sm:ml-auto bg-emerald-50 px-3 py-1 rounded-md border border-emerald-100">
+            +22% room service
+          </p>
         </div>
       </div>
     </div>
@@ -206,39 +289,46 @@ function RevParForecast() {
   return (
     <div>
       <SectionLabel>7-Day RevPAR Forecast</SectionLabel>
-      <p className="text-[11px] text-gray-400 mb-6 -mt-2">
+      <p className="text-sm font-medium text-gray-500 mb-8 -mt-4">
         Overview shows occupancy %; this shows revenue per available room
       </p>
-      <div className="flex gap-2 items-end" style={{ height: 96 }}>
+      
+      <div className="flex gap-3 items-end h-48">
         {forecast.map((d, i) => {
           const hasEvents = d.events.length > 0;
           const isHigh    = d.occ >= 90;
+          const heightPct = max > 0 ? (d.rev / max) * 100 : 0;
+          
           return (
-            <div key={i} className="flex-1 flex flex-col items-center gap-1">
-              {isHigh && <span className="text-[8px] font-bold text-emerald-600">{d.occ}%</span>}
-              <div className="w-full rounded-t-sm" style={{
-                height: `${(d.rev / max) * 64}px`,
-                background: hasEvents ? "#d97706" : "#0f1f3d",
-                opacity: hasEvents ? 1 : 0.25,
+            <div key={i} className="flex-1 flex flex-col items-center gap-2 h-full justify-end min-w-0">
+              {isHigh && <span className="text-xs font-bold text-emerald-600">{d.occ}%</span>}
+              
+              <div className="w-full rounded-t-md transition-all duration-500" style={{
+                height: `${heightPct}%`,
+                background: hasEvents ? "#d97706" : "#1f2937",
+                opacity: hasEvents ? 1 : 0.3,
+                minHeight: "4px"
               }}/>
-              <span className="text-[9px] text-gray-400">{d.day}</span>
-              <div className="flex flex-wrap justify-center gap-px">
+              
+              <span className="text-xs font-bold text-gray-600 mt-1">{d.day}</span>
+              <div className="flex flex-wrap justify-center gap-1 mt-1">
                 {d.events.map((e, j) => (
-                  <span key={j} title={e.label} className="text-[9px]">{e.icon}</span>
+                  <span key={j} title={e.label} className="text-sm">{e.icon}</span>
                 ))}
               </div>
             </div>
           );
         })}
       </div>
-      <div className="flex gap-6 mt-4">
-        <div className="flex items-center gap-2">
-          <div className="w-2.5 h-2.5 rounded-sm bg-amber-600"/>
-          <span className="text-[11px] text-gray-400">Event-driven</span>
+      
+      <div className="flex gap-8 mt-6">
+        <div className="flex items-center gap-3">
+          <div className="w-3.5 h-3.5 rounded bg-amber-600"/>
+          <span className="text-sm font-medium text-gray-600">Event-driven</span>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="w-2.5 h-2.5 rounded-sm bg-gray-900 opacity-25"/>
-          <span className="text-[11px] text-gray-400">Standard demand</span>
+        <div className="flex items-center gap-3">
+          <div className="w-3.5 h-3.5 rounded bg-gray-800 opacity-30"/>
+          <span className="text-sm font-medium text-gray-600">Standard demand</span>
         </div>
       </div>
     </div>
@@ -251,29 +341,52 @@ function MicePipeline() {
   const confFb    = mice.filter(m => m.status === "confirmed").reduce((s, m) => s + m.fbRev, 0);
   return (
     <div>
-      <div className="flex justify-between items-baseline mb-4">
+      <div className="flex justify-between items-baseline mb-4 flex-wrap gap-2">
         <SectionLabel>MICE Pipeline — This Week</SectionLabel>
-        <p className="text-[11px] text-gray-500 font-medium mb-4">
+        <p className="text-sm text-gray-600 font-bold mb-4">
           {confRooms} rooms · ${confFb.toLocaleString()} F&B confirmed
         </p>
       </div>
-      <div className="divide-y divide-gray-200">
+
+      <div className="hidden sm:block divide-y divide-gray-100">
         {mice.map((m, i) => (
-          <div key={i} className="py-3 flex items-center justify-between">
+          <div key={i} className="py-4 flex items-center justify-between">
             <div>
-              <div className="flex items-center gap-2 mb-0.5">
-                <p className="text-sm font-medium text-gray-900">{m.name}</p>
-                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                  m.status === "confirmed" ? "text-emerald-700 bg-emerald-50" : "text-amber-700 bg-amber-50"
+              <div className="flex items-center gap-3 mb-1 flex-wrap">
+                <p className="text-base font-bold text-gray-900">{m.name}</p>
+                <span className={`text-xs font-extrabold px-2.5 py-1 rounded-md uppercase tracking-wider ${
+                  m.status === "confirmed" ? "text-emerald-800 bg-emerald-100" : "text-amber-800 bg-amber-100"
                 }`}>
                   {m.status}
                 </span>
               </div>
-              <p className="text-[11px] text-gray-400">{m.date}</p>
+              <p className="text-sm font-medium text-gray-500">{m.date}</p>
             </div>
-            <div className="text-right">
-              <p className="text-sm font-semibold text-gray-900">🛏 {m.rooms} rooms</p>
-              <p className="text-[12px] text-emerald-600 font-semibold">🍽 ${m.fbRev.toLocaleString()} F&B</p>
+            <div className="text-right shrink-0 ml-4 flex gap-8 items-center">
+              <p className="text-base font-bold text-gray-900">🛏 {m.rooms} rooms</p>
+              <p className="text-base text-emerald-600 font-bold bg-emerald-50 px-3 py-1.5 rounded-lg">
+                🍽 ${m.fbRev.toLocaleString()} F&B
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="sm:hidden flex flex-col gap-2">
+        {mice.map((m, i) => (
+          <div key={i} className="py-4 border-b border-gray-100 last:border-0">
+            <div className="flex justify-between items-start mb-2">
+              <p className="text-base font-bold text-gray-900 pr-2">{m.name}</p>
+              <span className={`text-xs font-extrabold px-2.5 py-1 rounded-md shrink-0 uppercase tracking-wider ${
+                m.status === "confirmed" ? "text-emerald-800 bg-emerald-100" : "text-amber-800 bg-amber-100"
+              }`}>
+                {m.status}
+              </span>
+            </div>
+            <p className="text-sm font-medium text-gray-500 mb-4">{m.date}</p>
+            <div className="flex gap-4">
+              <p className="text-base font-bold text-gray-900">🛏 {m.rooms} rooms</p>
+              <p className="text-base text-emerald-600 font-bold">🍽 ${m.fbRev.toLocaleString()} F&B</p>
             </div>
           </div>
         ))}
@@ -286,21 +399,37 @@ function MicePipeline() {
 function PricingRecs() {
   return (
     <div>
-      <div className="flex justify-between items-baseline mb-4">
+      <div className="flex justify-between items-baseline mb-4 flex-wrap gap-2">
         <SectionLabel>IDeaS Pricing Recommendations</SectionLabel>
-        <p className="text-[11px] text-gray-400 mb-4">Action these directly in IDeaS</p>
+        <p className="text-sm font-medium text-gray-500 mb-4">Action these directly in IDeaS</p>
       </div>
-      <div className="divide-y divide-gray-200">
+
+      <div className="hidden sm:block divide-y divide-gray-100">
         {pricingRecs.map((r, i) => (
-          <div key={i} className="py-3 flex items-center justify-between">
+          <div key={i} className="py-4 flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-900 mb-0.5">{r.room}</p>
-              <p className="text-[11px] text-gray-400">{r.reason}</p>
+              <p className="text-base font-bold text-gray-900 mb-1">{r.room}</p>
+              <p className="text-sm font-medium text-gray-500">{r.reason}</p>
             </div>
-            <div className="flex items-baseline gap-2 shrink-0 ml-8">
-              <span className="text-[11px] text-gray-400 line-through">{r.current}</span>
-              <span className="text-[22px] font-extrabold text-gray-900 leading-none">{r.recommended}</span>
+            <div className="flex items-baseline gap-4 shrink-0 ml-8 bg-gray-50 px-6 py-3 rounded-xl border border-gray-100">
+              <span className="text-sm font-bold text-gray-400 line-through">{r.current}</span>
+              <span className="text-3xl font-extrabold text-gray-900 leading-none">{r.recommended}</span>
             </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="sm:hidden flex flex-col gap-2">
+        {pricingRecs.map((r, i) => (
+          <div key={i} className="py-5 border-b border-gray-100 last:border-0">
+            <div className="flex justify-between items-start mb-2">
+              <p className="text-base font-bold text-gray-900">{r.room}</p>
+              <div className="flex items-baseline gap-3 shrink-0 ml-4">
+                <span className="text-sm font-bold text-gray-400 line-through">{r.current}</span>
+                <span className="text-3xl font-extrabold text-gray-900 leading-none">{r.recommended}</span>
+              </div>
+            </div>
+            <p className="text-sm font-medium text-gray-500">{r.reason}</p>
           </div>
         ))}
       </div>
@@ -323,6 +452,7 @@ function AiChat() {
   const [input, setInput]       = useState("");
   const [loading, setLoading]   = useState(false);
   const bottomRef               = useRef<HTMLDivElement>(null);
+  const inputRef                = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -357,14 +487,21 @@ function AiChat() {
 
   return (
     <div>
-      <SectionLabel>Revenue Intelligence</SectionLabel>
-      <p className="text-[11px] text-gray-400 -mt-2 mb-6">Answers grounded in the data shown on this tab</p>
+      <div className="flex items-baseline justify-between mb-1">
+        <SectionLabel>Revenue Intelligence</SectionLabel>
+      </div>
+      <p className="text-sm font-medium text-gray-500 -mt-5 mb-6">
+        Ask anything about the data on this tab
+      </p>
 
       {messages.length === 0 && (
-        <div className="flex flex-wrap gap-2 mb-6">
+        <div className="flex flex-wrap gap-3 mb-8">
           {SUGGESTED.map((s, i) => (
-            <button key={i} onClick={() => send(s)}
-              className="text-[11px] text-gray-500 border border-gray-200 rounded-full px-3 py-1.5 hover:border-gray-400 hover:text-gray-800 transition-colors bg-transparent cursor-pointer">
+            <button
+              key={i}
+              onClick={() => { send(s); inputRef.current?.focus(); }}
+              className="text-sm font-medium text-gray-700 border border-gray-300 rounded-full px-5 py-2.5 hover:border-gray-500 hover:bg-gray-50 hover:text-gray-900 transition-colors bg-white cursor-pointer shadow-sm"
+            >
               {s}
             </button>
           ))}
@@ -372,41 +509,68 @@ function AiChat() {
       )}
 
       {messages.length > 0 && (
-        <div className="divide-y divide-gray-200 mb-6 max-h-72 overflow-y-auto">
+        <div className="mb-6 max-h-[400px] overflow-y-auto divide-y divide-gray-100 pr-4">
           {messages.map((m, i) => (
-            <div key={i} className={`py-3 flex gap-3 ${m.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
-              <div className={`text-[11px] font-bold shrink-0 mt-0.5 ${m.role === "user" ? "text-gray-400" : "text-gray-400"}`}>
+            <div key={i} className={`py-5 flex gap-4 ${m.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 font-bold text-sm ${
+                m.role === "user" ? "bg-gray-900 text-white" : "bg-blue-100 text-blue-700"
+              }`}>
                 {m.role === "user" ? "You" : "AI"}
               </div>
-              <p className={`text-sm leading-relaxed ${m.role === "user" ? "text-gray-900 font-medium text-right" : "text-gray-600"}`}>
+              <p className={`text-base leading-relaxed pt-2 ${m.role === "user" ? "text-gray-900 font-bold text-right" : "text-gray-700"}`}>
                 {m.text}
               </p>
             </div>
           ))}
           {loading && (
-            <div className="py-3 flex gap-3">
-              <span className="text-[11px] font-bold text-gray-400 shrink-0 mt-0.5">AI</span>
-              <p className="text-sm text-gray-400">Thinking…</p>
+            <div className="py-5 flex gap-4">
+              <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 font-bold text-sm">
+                AI
+              </div>
+              <p className="text-base text-gray-500 pt-2 animate-pulse font-medium">Thinking…</p>
             </div>
           )}
-          <div ref={bottomRef}/>
+          <div ref={bottomRef} />
         </div>
       )}
 
-      <div className="flex items-center gap-3 border-t border-gray-200 pt-4">
+      <div className="flex items-center gap-4 rounded-xl border border-gray-300 bg-white shadow-sm px-5 py-4 focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 transition-all">
+        <svg
+          className="w-5 h-5 text-gray-400 shrink-0"
+          fill="none" stroke="currentColor" strokeWidth={2}
+          viewBox="0 0 24 24"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round"
+            d="M16.862 3.487a2.25 2.25 0 1 1 3.182 3.182L7.5 19.213l-4 1 1-4 12.362-12.726z"/>
+        </svg>
         <input
+          ref={inputRef}
           type="text"
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => e.key === "Enter" && send(input)}
           placeholder="Ask a question about revenue…"
-          className="flex-1 text-sm text-gray-900 placeholder-gray-400 bg-transparent outline-none"
+          className="flex-1 text-base font-medium text-gray-900 placeholder-gray-400 bg-transparent outline-none min-w-0"
         />
         <button
           onClick={() => send(input)}
           disabled={!input.trim() || loading}
-          className="text-[11px] font-bold text-gray-900 disabled:text-gray-300 cursor-pointer bg-transparent border-none transition-colors uppercase tracking-wide">
-          Send
+          className={`shrink-0 flex items-center gap-2 text-sm font-bold uppercase tracking-wider px-5 py-2.5 rounded-lg transition-colors cursor-pointer border-none
+            ${input.trim() && !loading
+              ? "bg-gray-900 text-white hover:bg-gray-700"
+              : "bg-gray-100 text-gray-400 cursor-not-allowed"
+            }`}
+        >
+          {loading ? (
+            <span className="animate-pulse">…</span>
+          ) : (
+            <>
+              Send
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12h15m0 0-6-6m6 6-6 6"/>
+              </svg>
+            </>
+          )}
         </button>
       </div>
     </div>
@@ -416,40 +580,46 @@ function AiChat() {
 // ─── RevenueTab ───────────────────────────────────────────────────────────────
 export default function RevenueTab() {
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-6">
 
-      {/* Zone 1: Today & This Week — drivers + forecast side by side */}
-      <div className="grid grid-cols-2 border-b border-gray-200 pb-10" style={{ gap: 0 }}>
-        <div className="pr-16">
-          <TodayDrivers />
-        </div>
-        <div className="border-l border-gray-200 pl-16">
-          <RevParForecast />
+      {/* Row 1: Today Drivers & Forecast enclosed in a card */}
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8">
+        <div className="flex flex-col lg:grid lg:grid-cols-2 gap-0">
+          <div className="pb-8 lg:pb-0 lg:pr-12">
+            <TodayDrivers />
+          </div>
+          <div className="border-t lg:border-t-0 lg:border-l border-gray-100 pt-8 lg:pt-0 lg:pl-12">
+            <RevParForecast />
+          </div>
         </div>
       </div>
 
-      {/* Zone 2: Last Night — channel mix + ancillary side by side */}
-      <div className="flex flex-col gap-10 pt-6">
-        <div className="grid grid-cols-2" style={{ gap: 0 }}>
-          <div className="pr-16">
+      {/* Row 2: Last Night enclosed in a card */}
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8">
+        <div className="flex flex-col lg:grid lg:grid-cols-2 gap-0">
+          <div className="pb-8 lg:pb-0 lg:pr-12">
             <ChannelMixSection />
           </div>
-          <div className="border-l border-gray-200 pl-16">
+          <div className="border-t lg:border-t-0 lg:border-l border-gray-100 pt-8 lg:pt-0 lg:pl-12">
             <AncillarySection />
           </div>
         </div>
-        <div className="border-t border-gray-200 pt-10">
-          <MicePipeline />
+      </div>
+
+      {/* Row 3: Pipeline & Pricing enclosed in a card */}
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8">
+        <div className="flex flex-col lg:grid lg:grid-cols-2 gap-0">
+          <div className="pb-8 lg:pb-0 lg:pr-12">
+            <MicePipeline />
+          </div>
+          <div className="border-t lg:border-t-0 lg:border-l border-gray-100 pt-8 lg:pt-0 lg:pl-12">
+            <PricingRecs />
+          </div>
         </div>
       </div>
 
-      {/* Zone 3: Pricing Signals */}
-      <div className="border-t border-gray-200 pt-10">
-        <PricingRecs />
-      </div>
-
-      {/* Zone 4: AI Chat */}
-      <div className="border-t border-gray-200 pt-10">
+      {/* Row 4: AI Chat enclosed in a standalone card */}
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8 mb-10">
         <AiChat />
       </div>
 

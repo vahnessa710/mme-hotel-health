@@ -15,10 +15,10 @@ import type { LocalEvent, FlightArrival,
 export const hotelData: HotelData = {
   healthScore: 82,
   kpis: [
-    { label: "Occupancy",       value: "76%",  sub: "▲ 4% vs last week",  up: true  },
-    { label: "ADR",             value: "$285", sub: "▲ $12 vs last week", up: true  },
-    { label: "RevPAR",          value: "$216", sub: "▲ 6% vs last week",  up: true  },
-    { label: "Direct Bookings", value: "31%",  sub: "▼ 2% vs target",     up: false },
+    { label: "Occupancy",       value: "76%",  sub: "4% vs last week",  up: true  },
+    { label: "ADR",             value: "$285", sub: "$12 vs last week", up: true  },
+    { label: "RevPAR",          value: "$216", sub: "6% vs last week",  up: true  },
+    { label: "Direct Bookings", value: "31%",  sub: "2% vs target",     up: false },
   ],
   alerts: [
     { id: 1, type: "warning",  icon: "⚠️", msg: "Room 412 HVAC flagged – 3rd complaint this week",                    dept: "Maintenance", time: "12m ago" },

@@ -3,19 +3,46 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./schemas": "./src/schemas/index.ts",
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./src/index.ts"
+    },
+    "./schemas": {
+      "import": "./src/schemas/index.ts",
+      "types": "./src/schemas/index.ts"
+    },
     "./tokens": "./src/tokens.ts",
-    "./schemas/hotel": "./src/schemas/hotel.ts",
-    "./schemas/revenue": "./src/schemas/revenue.ts",
-    "./schemas/guest": "./src/schemas/guest.ts",
-    "./schemas/operations": "./src/schemas/operations.ts",
-    "./utils/scoreHelpers": "./src/utils/scoreHelpers.ts",
-    "./schemas/marketing": "./src/schemas/marketing.ts",
-    "./schemas/external": "./src/schemas/external.ts"
+    "./schemas/hotel": {
+      "import": "./dist/schemas/hotel.js",
+      "types": "./src/schemas/hotel.ts"
+    },
+    "./schemas/revenue": {
+      "import": "./dist/schemas/revenue.js",
+      "types": "./src/schemas/revenue.ts"
+    },
+    "./schemas/guest": {
+      "import": "./src/schemas/guest.ts",
+      "type": "./src/schemas/guest.ts"
+    },
+    "./schemas/operations": {
+      "import": "./src/schemas/operations.ts",
+      "type": "./src/schemas/operations.ts"
+    },
+    "./utils/scoreHelpers": {
+      "import": "./src/utils/scoreHelpers.ts",
+      "type": "./src/utils/scoreHelpers.ts"
+    },
+    "./schemas/marketing": {
+      "import": "./src/schemas/marketing.ts",
+      "type": "./src/schemas/marketing.ts"
+    },
+    "./schemas/external": {
+      "import": "./src/schemas/external.ts",
+      "type": "./src/schemas/external.ts"
+    }
   },
   "scripts": {
-    "build": "tsc --noEmit",
+    "build": "tsc",
     "lint": "eslint \"src/**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

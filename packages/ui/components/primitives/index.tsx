@@ -11,23 +11,24 @@ interface CardProps {
 }
 export function Card({ children, className = "" }: CardProps) {
   return (
-    <ShadcnCard className={`bg-white border border-brand-border rounded-xl ${className}`}>
-      <CardContent className="p-4">
+    // Updated to the sleek, white, thin-bordered look
+    <ShadcnCard className={`bg-white border border-gray-200 shadow-sm rounded-xl ${className}`}>
+      <CardContent className="p-5">
         {children}
       </CardContent>
     </ShadcnCard>
   );
 }
 
-// ─── GoldBtn ─────────────────────────────────────────────────────────────────
-interface GoldBtnProps {
+// ─── PrimaryBtn (formerly GoldBtn) ───────────────────────────────────────────
+interface PrimaryBtnProps {
   children:  React.ReactNode;
   onClick?:  () => void;
   small?:    boolean;
   outline?:  boolean;
   disabled?: boolean;
 }
-export function GoldBtn({ children, onClick, small, outline, disabled }: GoldBtnProps) {
+export function PrimaryBtn({ children, onClick, small, outline, disabled }: PrimaryBtnProps) {
   return (
     <Button
       onClick={onClick}
@@ -36,8 +37,10 @@ export function GoldBtn({ children, onClick, small, outline, disabled }: GoldBtn
       variant={outline ? "outline" : "default"}
       className={
         outline
-          ? "border-brand-gold text-brand-gold hover:bg-brand-gold hover:text-brand-navy font-bold"
-          : "bg-brand-gold text-brand-navy hover:bg-brand-gold-light font-bold"
+          // Sharp outline style
+          ? "border-gray-300 text-gray-700 hover:bg-gray-50 hover:text-gray-900 font-bold"
+          // Sharp solid style (Binance style dark button)
+          : "bg-gray-900 text-white hover:bg-gray-800 font-bold shadow-sm"
       }
     >
       {children}
@@ -48,14 +51,15 @@ export function GoldBtn({ children, onClick, small, outline, disabled }: GoldBtn
 // ─── Badge ───────────────────────────────────────────────────────────────────
 interface BadgeProps { type: AlertType; }
 export function Badge({ type }: BadgeProps) {
+  // Updated to modern, standard UI alert colors with better contrast
   const styles: Record<AlertType, string> = {
-    warning:  "bg-brand-amber-bg text-brand-amber border-0",
-    critical: "bg-brand-red-bg text-brand-red border-0",
-    insight:  "bg-brand-gold-bg text-brand-gold border-0",
-    positive: "bg-brand-green-bg text-brand-green border-0",
+    warning:  "bg-amber-100 text-amber-800 border-0",
+    critical: "bg-red-100 text-red-800 border-0",
+    insight:  "bg-blue-100 text-blue-800 border-0",
+    positive: "bg-emerald-100 text-emerald-800 border-0",
   };
   return (
-    <ShadcnBadge className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${styles[type]}`}>
+    <ShadcnBadge className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-md tracking-wide ${styles[type]}`}>
       {type.toUpperCase()}
     </ShadcnBadge>
   );
@@ -65,8 +69,9 @@ export function Badge({ type }: BadgeProps) {
 interface SectionTitleProps { children: React.ReactNode; }
 export function SectionTitle({ children }: SectionTitleProps) {
   return (
-    <p className="font-bold text-sm text-brand-navy mb-3">
+    // Bumped to matching h2 header styles
+    <h2 className="text-lg font-bold text-gray-900 mb-6">
       {children}
-    </p>
+    </h2>
   );
 }

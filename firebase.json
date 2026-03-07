@@ -1,0 +1,13 @@
+{
+  "hosting": {
+    "site": "hotel-trends-v2",
+    "public": "apps/web/dist",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}
